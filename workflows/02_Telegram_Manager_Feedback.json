@@ -1,0 +1,288 @@
+{
+  "name": "02_Telegram_Manager_Feedback",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "callback_query"
+        ],
+        "additionalFields": {}
+      },
+      "id": "188dbdec-8676-49cd-aa37-ea9fa16cb990",
+      "name": "Telegram Trigger",
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "96d0d1a8-4386-4f0e-a305-e51175fb5d5c",
+      "credentials": {
+        "telegramApi": {
+          "id": "3JEl4PK2PSxR1ClY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\n\nreturn items.map(item => {\n  const cq = item.json.callback_query || {};\n  const data = cq.data || '';\n  const sepIndex = data.indexOf('_');\n\n  const action = sepIndex > -1 ? data.slice(0, sepIndex) : '';\n  const alertId = sepIndex > -1 ? data.slice(sepIndex + 1) : '';\n\n  const status =\n    action === 'confirm'\n      ? 'Confirmed'\n      : action === 'false'\n      ? 'False Positive'\n      : 'Open';\n\n  const statusAr =\n    action === 'confirm'\n      ? '✅ تم تأكيد المشكلة (Confirmed)'\n      : '❌ تم تصنيفه كإنذار كاذب (False Positive)';\n\n  return {\n    json: {\n      callback_query_id: cq.id || '',\n      chat_id: cq.message?.chat?.id || '',\n      alert_id: alertId,\n      status: status,\n      status_ar: statusAr,\n      reviewed_at: new Date().toISOString()\n    }\n  };\n});"
+      },
+      "id": "8e1ed614-d78a-42cb-b64c-203428448e8f",
+      "name": "Parse_Decision",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "callback",
+        "queryId": "={{ $('Parse_Decision').item.json.callback_query_id }}",
+        "additionalFields": {
+          "text": "تم حفظ قرارك في سجل التدقيق!"
+        }
+      },
+      "id": "cde5bd40-3b45-4119-aa5d-e66fa1e42850",
+      "name": "Answer_Button_Click",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        448,
+        0
+      ],
+      "webhookId": "232b1608-f552-4b62-94cc-05650a12c8eb",
+      "credentials": {
+        "telegramApi": {
+          "id": "3JEl4PK2PSxR1ClY",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1632TdOVioQ2S3IP0AsGcuia2b8bLPiUf41_DB8Fhyn4",
+          "mode": "list",
+          "cachedResultName": "Financial_Anomaly_DB",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1632TdOVioQ2S3IP0AsGcuia2b8bLPiUf41_DB8Fhyn4/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2,
+          "mode": "list",
+          "cachedResultName": "Alert_Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1632TdOVioQ2S3IP0AsGcuia2b8bLPiUf41_DB8Fhyn4/edit#gid=2"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "alert_id": "={{ $('Parse_Decision').item.json.alert_id }}",
+            "status": "={{ $('Parse_Decision').item.json.status }}",
+            "reviewed_at": "={{ $('Parse_Decision').item.json.reviewed_at }}"
+          },
+          "matchingColumns": [
+            "alert_id"
+          ],
+          "schema": [
+            {
+              "id": "alert_id",
+              "displayName": "alert_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "txn_id",
+              "displayName": "txn_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "detected_at",
+              "displayName": "detected_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "anomaly_type",
+              "displayName": "anomaly_type",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "severity",
+              "displayName": "severity",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "ai_summary",
+              "displayName": "ai_summary",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reviewed_at",
+              "displayName": "reviewed_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "39696df0-8d2f-449e-995c-bc00ec233cbb",
+      "name": "Update_Alert_Log",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        672,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "D5UetsBajcT7n1Gn",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Parse_Decision').item.json.chat_id }}",
+        "text": "=📋 تم تحديث سجل التدقيق (Alert_Log) بنجاح:\n━━━━━━━━━━━━━━\n🆔 رقم التنبيه: {{ $('Parse_Decision').item.json.alert_id }}\n📌 القرار المسجّل: {{ $('Parse_Decision').item.json.status_ar }}\n🕒 وقت المراجعة: {{ $('Parse_Decision').item.json.reviewed_at }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "id": "429fd5c4-f483-45b1-8823-331329510125",
+      "name": "Send_Confirmation",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        0
+      ],
+      "webhookId": "f9228f56-d3dc-42a0-a13a-f5b510fbc15c",
+      "credentials": {
+        "telegramApi": {
+          "id": "3JEl4PK2PSxR1ClY",
+          "name": "Telegram account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Parse_Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse_Decision": {
+      "main": [
+        [
+          {
+            "node": "Answer_Button_Click",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Answer_Button_Click": {
+      "main": [
+        [
+          {
+            "node": "Update_Alert_Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update_Alert_Log": {
+      "main": [
+        [
+          {
+            "node": "Send_Confirmation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "errorWorkflow": "ibhYCzmBHPcUnKgv",
+    "timezone": "Asia/Riyadh",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "5e01359a-9bee-49e2-aed3-80ae1d8b0d2f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "53d13d2f6699e3f755ea1b25294e0e57c17a29a46b6bcff57fb115ed6149f0a0"
+  },
+  "nodeGroups": [],
+  "id": "6Vlyaf0S2Uq0sYbw",
+  "tags": []
+}
